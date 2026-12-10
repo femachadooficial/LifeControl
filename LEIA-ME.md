@@ -15,7 +15,7 @@ As credenciais (Pluggy, banco, senha) ficam só no servidor, em variáveis de am
 4. Em **Settings › Environment Variables**, cadastre (veja `.env.example`):
    - `CLIENT_ID` e `CLIENT_SECRET` da Pluggy
    - `DATABASE_URL` do banco
-   - `APP_PASSWORD`: a senha que você vai usar para entrar (8+ caracteres)
+   - `APP_PASSWORD_HASH`: o hash da sua senha, gerado com `npm run hash-senha` (a senha nunca fica salva em texto). Marque a variável como **Sensitive**.
    - `SESSION_SECRET`: um texto aleatório de 32+ caracteres (`openssl rand -hex 32`)
    - `N8N_API_KEY`: outro texto aleatório de 32+ caracteres, só se for usar as automações do n8n
 5. Faça o deploy e abra o endereço. Entre com a sua senha.

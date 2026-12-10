@@ -31,7 +31,22 @@ export function safeEqual(a: string, b: string) {
   return r === 0;
 }
 
+const b64 = (s: string) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+/** Verifica contra APP_PASSWORD_HASH no formato pbkdf2$iteracoes$salt_b64$hash_b64 (gerado por `npm run hash-senha`). */
+async function checkHash(input: string, stored: string) {
+  const [alg, it, salt, hash] = stored.split('$');
+  if (alg !== 'pbkdf2' || !it || !salt || !hash) throw new Error('APP_PASSWORD_HASH em formato inválido.');
+  const base = await crypto.subtle.importKey('raw', enc.encode(input), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(salt), iterations: Number(it) }, base, 256);
+  const got = btoa(String.fromCharCode(...new Uint8Array(bits)));
+  return safeEqual(await sign('pw:' + got), await sign('pw:' + hash));
+}
+
 export async function checkPassword(input: string) {
+  const stored = process.env.APP_PASSWORD_HASH;
+  if (stored) return checkHash(input, stored);
+  // Compatibilidade: senha em texto puro. Remova APP_PASSWORD da Vercel depois de cadastrar APP_PASSWORD_HASH.
   const real = process.env.APP_PASSWORD;
   if (!real || real.length < 8) throw new Error('APP_PASSWORD ausente ou curta (mínimo 8 caracteres).');
   return safeEqual(await sign('pw:' + input), await sign('pw:' + real));
