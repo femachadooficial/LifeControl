@@ -44,7 +44,9 @@ async function checkHash(input: string, stored: string) {
 }
 
 export async function checkPassword(input: string) {
-  const stored = process.env.APP_PASSWORD_HASH;
+  // Tolera espaços, quebras de linha ou texto extra colados junto com o hash na Vercel.
+  const raw = (process.env.APP_PASSWORD_HASH || '').replace(/\s+/g, '');
+  const stored = raw.match(/pbkdf2\$\d+\$[A-Za-z0-9+/]+=*\$[A-Za-z0-9+/]+=*/)?.[0] || raw;
   if (stored) return checkHash(input, stored);
   // Compatibilidade: senha em texto puro. Remova APP_PASSWORD da Vercel depois de cadastrar APP_PASSWORD_HASH.
   const real = process.env.APP_PASSWORD;
