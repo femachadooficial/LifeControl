@@ -142,7 +142,7 @@ const Store = (() => {
     st.listeners.push(onChange);
     st.env = lsGet('env') || 'demo';
     let db = null, user = null;
-    if (window.LC_BACKEND) { st.db = ServerDB; st.uid = 'me'; st.mode = 'cloud'; st.server = true; await loadEnv(st.env); return; }
+    if (window.LC_BACKEND) { st.db = ServerDB; st.uid = 'me'; st.mode = 'cloud'; st.server = true; await loadEnv('real'); return; } // no app hospedado, sempre abre nos dados reais; a demonstração fica em Configurações
     try { if (window.claude && window.claude.use) { [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); } } catch { db = null; }
     st.user = user;
     if (db && user) {
